@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure File Sharing</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #1e293b 0%, #581c87 50%, #1e293b 100%);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .header-title h1 {
+            font-size: 3rem;
+            color: white;
+            font-weight: bold;
+        }
+
+        .shield-icon {
+            width: 48px;
+            height: 48px;
+            color: #c084fc;
+        }
+
+        .subtitle {
+            color: #e9d5ff;
+            font-size: 1.125rem;
+        }
+
+        .upload-section, .files-section {
+            background: rgba(30, 41, 59, 0.5);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(147, 51, 234, 0.3);
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            color: white;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .upload-zone {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 16rem;
+            border: 3px dashed rgba(147, 51, 234, 0.5);
+            border-radius: 0.75rem;
+            background: rgba(51, 65, 85, 0.3);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .upload-zone:hover, .upload-zone.drag-active {
+            border-color: #c084fc;
+            background: rgba(147, 51, 234, 0.2);
+        }
+
+        .upload-icon {
+            width: 64px;
+            height: 64px;
+            color: #c084fc;
+            margin-bottom: 1rem;
+        }
+
+        .upload-zone h2 {
+            color: white;
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .upload-zone p {
+            color: #e9d5ff;
+            font-size: 0.875rem;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .feature-card {
+            background: rgba(51, 65, 85, 0.4);
+            border: 1px solid rgba(147, 51, 234, 0.2);
+            border-radius: 0.5rem;
+            padding: 1rem;
+        }
+
+        .feature-icon {
+            width: 32px;
+            height: 32px;
+            color: #c084fc;
+            margin-bottom: 0.5rem;
+        }
+
+        .feature-card h3 {
+            color: white;
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .feature-card p {
+            color: #cbd5e1;
+            font-size: 0.875rem;
+        }
+
+        .file-item {
+            background: rgba(51, 65, 85, 0.4);
+            border: 1px solid rgba(147, 51, 234, 0.2);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s;
+        }
+
+        .file-item:hover {
+            border-color: rgba(147, 51, 234, 0.4);
+            background: rgba(51, 65, 85, 0.5);
+        }
+
+        .file-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .file-icon-wrapper {
+            background: rgba(147, 51, 234, 0.2);
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+        }
+
+        .file-icon {
+            width: 24px;
+            height: 24px;
+            color: #c084fc;
+        }
+
+        .file-details h3 {
+            color: white;
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .file-meta {
+            display: flex;
+            gap: 1rem;
+            color: #94a3b8;
+            font-size: 0.875rem;
+        }
+
+        .file-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-download, .btn-delete {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .btn-download {
+            background: #9333ea;
+            color: white;
+        }
+
+        .btn-download:hover {
+            background: #7c3aed;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(147, 51, 234, 0.4);
+        }
+
+        .btn-delete {
+            background: #dc2626;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #b91c1c;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
+        }
+
+        .btn-download svg, .btn-delete svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+        }
+
+        .empty-icon {
+            width: 64px;
+            height: 64px;
+            color: #64748b;
+            margin: 0 auto 1rem;
+        }
+
+        .empty-state p {
+            color: #94a3b8;
+            font-size: 1.125rem;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .status-message {
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+            font-size: 0.875rem;
+            text-align: center;
+        }
+
+        .status-success {
+            background: rgba(34, 197, 94, 0.2);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: #86efac;
+        }
+
+        .status-error {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+        }
+
+        .loading {
+            color: #c084fc;
+            text-align: center;
+            padding: 2rem;
+            font-size: 1rem;
+        }
+
+        .file-count-badge {
+            background: rgba(147, 51, 234, 0.3);
+            color: #c084fc;
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-title">
+                <svg class="shield-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                </svg>
+                <h1>Secure File Sharing</h1>
+            </div>
+            <p class="subtitle">End-to-end encrypted platform with AES-256</p>
+        </div>
+
+        <!-- Upload Section -->
+        <div class="upload-section">
+            <div class="section-title">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="24" height="24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                </svg>
+                Upload Files
+            </div>
+            <div id="status-message"></div>
+            <input type="file" id="file-input" multiple>
+            <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()">
+                <svg class="upload-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                </svg>
+                <h2>Drop files here or click to browse</h2>
+                <p>All files are encrypted with AES-256 before upload</p>
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <svg class="feature-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                    </svg>
+                    <h3>End-to-End Encryption</h3>
+                    <p>Files encrypted before upload with AES-256</p>
+                </div>
+                <div class="feature-card">
+                    <svg class="feature-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                    </svg>
+                    <h3>Secure Storage</h3>
+                    <p>Files stored encrypted on the server</p>
+                </div>
+                <div class="feature-card">
+                    <svg class="feature-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                    </svg>
+                    <h3>Easy Management</h3>
+                    <p>Download or delete files anytime you need</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Uploaded Files Section -->
+        <div class="files-section">
+            <div class="section-title">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="24" height="24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                </svg>
+                Your Uploaded Files
+                <span class="file-count-badge" id="file-count">0</span>
+            </div>
+            <div id="files-list"></div>
+            <div id="empty-state" class="empty-state" style="display: none;">
+                <svg class="empty-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                </svg>
+                <p>No files uploaded yet</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const BACKEND_URL = "http://127.0.0.1:5000";
+        
+        let files = [];
+        const uploadZone = document.getElementById('upload-zone');
+        const fileInput = document.getElementById('file-input');
+        
+        /* ---------------- Status Messages ---------------- */
+        
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('status-message');
+            statusDiv.innerHTML = `<div class="status-message status-${type}">${message}</div>`;
+            setTimeout(() => {
+                statusDiv.innerHTML = '';
+            }, 5000);
+        }
+        
+        /* ---------------- Drag & Drop ---------------- */
+        
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            uploadZone.addEventListener(eventName, preventDefaults, false);
+        });
+        
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        
+        ['dragenter', 'dragover'].forEach(eventName => {
+            uploadZone.addEventListener(eventName, () => {
+                uploadZone.classList.add('drag-active');
+            });
+        });
+        
+        ['dragleave', 'drop'].forEach(eventName => {
+            uploadZone.addEventListener(eventName, () => {
+                uploadZone.classList.remove('drag-active');
+            });
+        });
+        
+        uploadZone.addEventListener('drop', (e) => {
+            handleFiles(e.dataTransfer.files);
+        });
+        
+        fileInput.addEventListener('change', (e) => {
+            handleFiles(e.target.files);
+        });
+        
+        /* ---------------- BACKEND UPLOAD ---------------- */
+        
+        function handleFiles(filesList) {
+            if (filesList.length === 0) return;
+            
+            const formData = new FormData();
+            [...filesList].forEach(file => {
+                formData.append("files", file);
+            });
+        
+            showStatus(`Uploading ${filesList.length} file(s)...`, 'success');
+        
+            fetch(`${BACKEND_URL}/upload`, {
+                method: "POST",
+                body: formData
+            })
+            .then(res => {
+                if (!res.ok) throw new Error('Upload failed');
+                return res.json();
+            })
+            .then(() => {
+                showStatus('✓ Files uploaded and encrypted successfully!', 'success');
+                setTimeout(() => {
+                    loadFiles();
+                }, 500);
+                fileInput.value = '';
+            })
+            .catch(err => {
+                console.error("Upload failed:", err);
+                showStatus('✗ Upload failed. Please check if backend is running.', 'error');
+            });
+        }
+        
+        /* ---------------- LOAD FILE LIST ---------------- */
+        
+        function loadFiles() {
+            const filesList = document.getElementById('files-list');
+            filesList.innerHTML = '<div class="loading">Loading files...</div>';
+            
+            fetch(`${BACKEND_URL}/files`)
+                .then(res => {
+                    if (!res.ok) throw new Error('Failed to load files');
+                    return res.json();
+                })
+                .then(data => {
+                    files = Array.isArray(data) ? data.map(name => ({ name })) : [];
+                    updateFilesList();
+                    updateFileCount();
+                })
+                .catch(err => {
+                    console.error('Failed to load files:', err);
+                    filesList.innerHTML = `<div class="status-message status-error">Could not connect to backend. Make sure Flask server is running.</div>`;
+                    files = [];
+                    updateFileCount();
+                });
+        }
+        
+        /* ---------------- DOWNLOAD FILE ---------------- */
+        
+        function downloadFile(filename) {
+            const url = `${BACKEND_URL}/download/${encodeURIComponent(filename)}`;
+            window.location.href = url;
+        }
+        
+        /* ---------------- DELETE FILE ---------------- */
+        
+        function deleteFile(filename) {
+            if (!confirm(`Are you sure you want to delete "${filename}"?`)) {
+                return;
+            }
+            
+            fetch(`${BACKEND_URL}/delete/${encodeURIComponent(filename)}`, {
+                method: "DELETE"
+            })
+            .then(res => {
+                if (!res.ok) throw new Error('Delete failed');
+                return res.json();
+            })
+            .then(() => {
+                showStatus(`✓ "${filename}" deleted successfully!`, 'success');
+                loadFiles();
+            })
+            .catch(err => {
+                console.error("Delete failed:", err);
+                showStatus('✗ Failed to delete file.', 'error');
+            });
+        }
+        
+        /* ---------------- UI HELPERS ---------------- */
+        
+        function updateFilesList() {
+            const filesList = document.getElementById('files-list');
+            const emptyState = document.getElementById('empty-state');
+        
+            if (!files || files.length === 0) {
+                filesList.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+        
+            emptyState.style.display = 'none';
+        
+            filesList.innerHTML = files.map(file => `
+                <div class="file-item">
+                    <div class="file-content">
+                        <div class="file-info">
+                            <div class="file-icon-wrapper">
+                                <svg class="file-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                                </svg>
+                            </div>
+                            <div class="file-details">
+                                <h3>${escapeHtml(file.name)}</h3>
+                                <div class="file-meta">
+                                    <span>AES-256 Encrypted</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="file-actions">
+                            <button class="btn-download" onclick="downloadFile('${escapeHtml(file.name).replace(/'/g, "\\'")}')">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                                </svg>
+                                Download
+                            </button>
+                            <button class="btn-delete" onclick="deleteFile('${escapeHtml(file.name).replace(/'/g, "\\'")}')">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                </svg>
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function updateFileCount() {
+            const count = files ? files.length : 0;
+            document.getElementById('file-count').innerText = count;
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        /* ---------------- INIT ---------------- */
+        
+        loadFiles();
+        
+        // Auto-refresh files every 5 seconds
+        setInterval(loadFiles, 5000);
+    </script>
+</body>
+</html>
