@@ -123,4 +123,9 @@ This project demonstrates the successful implementation of a secure file sharing
 
 ---
 
+## Author
+
+Dheekshita R
+
+---
 
